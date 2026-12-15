@@ -1,111 +1,86 @@
-AR-Tren-de-la-Costa
-AU-Brisbane-North
-BE-Antwerpen-Centraal
-CH-Bernina-Express
-CH-GenevaArea
-CI-Development
-FN-LeedsLightMetro
-FN-Xmas-2022
-FN-Xmas2021
-FN-XmasTree
-FR-ParisMetro
-FR-Western-Lyon-Tram-Train
-GB-Airedale-Wharfedale-Lines-Shipley-Triangle
-GB-Alton
-GB-Arun-Valley-Line
-GB-BarnhamArea
-GB-Bath-Spa-Area
-GB-Blackpool
-GB-Bognor-Regis
-GB-Bury-St-Edmunds
-GB-Cardiff-Valley-Lines
-GB-ChathamMainLine-Chislehurst
-GB-ChathamMainLine-Medway
-GB-ChathamMainline-CatfordLoop
-GB-ClaphamJunction
-GB-Cornwall
-GB-Crewe
-GB-Crewe-and-Chester-Northern-Services
-GB-Cross-City-Line-South
-GB-Croydon
-GB-Croydon-Tramlink
-GB-DLR
-GB-Ely
-GB-Emerson-Park
-GB-Exeter
-GB-Far-North-Line
-GB-Fareham
-GB-GWML-Thames-Valley
-GB-Glasgow-Suburban
-GB-Gravesend
-GB-High-Speed-1
-GB-Huddersfield
-GB-Ipswich
-GB-IslandLine
-GB-KingsCross
-GB-Kyle-of-Lochalsh-Line
-GB-Lea-Valley-Lines
-GB-LeedsAndBradford
-GB-Lincoln
-GB-Littlehampton
-GB-Liverpool-Area
-GB-LlandudnoJct
-GB-London-Underground
-GB-LondonWaterloo
-GB-Manchester-Area
-GB-Merseyrail
-GB-Mid-Hants-Railway
-GB-Midland-Main-Line-South
-GB-Mole-Valley-Line
-GB-North-Downs-Line-East
-GB-North-Downs-Line-West
-GB-North-London-Line
-GB-NottinghamTramsNorth
-GB-Pennine-Services
-GB-Peterborough
-GB-Portsmouth-Area
-GB-Portsmouth-Direct-Line
-GB-Romsey-and-Salisbury
-GB-RotherhamAndDearneValley
-GB-Shakespeare-Line
-GB-SheffieldEast
-GB-SheffieldSupertram
-GB-Shrewsbury
-GB-South-West-Main-Line
-GB-South-West-Wales
-GB-SouthLondonAndThameslink
-GB-Stourbridge
-GB-SubsurfaceLines
-GB-SunshineCoastLine
-GB-SuttonEpsomWimbledon
-GB-Thameslink-Core
-GB-The-Cambrian-Line
-GB-Upper-Thames-Valley
-GB-Volks-Electric-Railway
-GB-WCML-Euston-to-Watford-Junction
-GB-Wakefield
-GB-West-Anglia-Main-Line
-GB-West-Highlands
-GB-West-of-England-Main-Line
-GB-Westbury
-GB-Weymouth
-GB-Wherry-Lines
-GB-Wolverhampton
-GB-Worcester-Region
-GB-Wrexham_To_Bidston
-IE-Dublin-Area
-IE-Dublin-Western-Commuter
-IR-Mashhad-Urban-Railway
-IT-MetropolitanaDiNapoli
-IT-SFM-Torino
-JP-Enoshima-Railway
-PR-Tren-Urbano-San-Juan
-PT-Linha-do-Algarve
-UN-Template
-US-Boston-South-Station
-US-Chicago-L-Train
-US-MetraElectricDistrict
-US-New-Haven
-US-PATH
-US-Providence
-US-Stamford
+AR-Tren-de-la-Costa v1.0.0
+AU-Brisbane-North v1.0.0
+BE-Antwerpen-Centraal v1.0.1
+CH-Bernina-Express v1.0.0
+CH-GenevaArea v1.0.0
+FN-Xmas-2022 v1.0.0
+FN-XmasTree v1.0.0
+FR-ParisMetro v1.0.0
+FR-Western-Lyon-Tram-Train v1.0.0
+GB-Airedale-Wharfedale-Lines-Shipley-Triangle v1.0.0
+GB-Alton v1.0.0
+GB-Arun-Valley-Line v1.0.0
+GB-BarnhamArea v1.0.0
+GB-Bath-Spa-Area v1.0.0
+GB-Blackpool v1.0.0
+GB-Bognor-Regis v1.0.0
+GB-Bury-St-Edmunds v1.0.0
+GB-Cardiff-Valley-Lines v1.0.1
+GB-ChathamMainLine-Chislehurst v1.0.1
+GB-ChathamMainLine-Medway v1.0.0
+GB-ClaphamJunction v1.0
+GB-Cornwall v1.0.0
+GB-Crewe v1.0.0
+GB-Cross-City-Line-South v1.0.0
+GB-Croydon-Tramlink v1.0.0
+GB-Ely v1.0.0
+GB-Emerson-Park v1.0.0
+GB-Exeter v1.0.0
+GB-Far-North-Line v1.0.0
+GB-Fareham v1.0.0
+GB-GWML-Thames-Valley v1.0.0
+GB-Glasgow-Suburban v1.0.1
+GB-Gravesend v1.0.0
+GB-High-Speed-1 v1.0.0
+GB-Huddersfield 1.0
+GB-Ipswich v1.0.0
+GB-IslandLine v1.1.1
+GB-KingsCross v1.0.0
+GB-Kyle-of-Lochalsh-Line v1.0.0
+GB-Lea-Valley-Lines v1.0.0
+GB-LeedsAndBradford v1.0
+GB-Littlehampton v1.0.0
+GB-Liverpool-Area Zip_release
+GB-LlandudnoJct v1.0.0
+GB-London-Underground v1.1.0
+GB-LondonWaterloo v1.0
+GB-Merseyrail v1.0.0
+GB-Midland-Main-Line-South v1.0.0
+GB-Mole-Valley-Line v1.0.0
+GB-North-Downs-Line-East v1.0.0
+GB-North-Downs-Line-West v1.0.0
+GB-North-London-Line v1.0.0
+GB-NottinghamTramsNorth v1.0.0
+GB-Pennine-Services v1.0.0
+GB-Peterborough v1.0.0
+GB-Portsmouth-Area v1.0.0
+GB-Portsmouth-Direct-Line v2.0.0
+GB-Romsey-and-Salisbury v1.0.0
+GB-RotherhamAndDearneValley v1.0
+GB-Shakespeare-Line v1.0.0
+GB-SheffieldEast v1.0.0
+GB-Shrewsbury v1.0.1
+GB-South-West-Main-Line v1.0.0
+GB-SouthLondonAndThameslink v1.0.0
+GB-Stourbridge v1.0.0
+GB-SunshineCoastLine v1.0.1
+GB-SuttonEpsomWimbledon 1.0
+GB-Thameslink-Core v1.0.0
+GB-WCML-Euston-to-Watford-Junction v1.0.0
+GB-Wakefield v1.0.1
+GB-West-Anglia-Main-Line v1.0.0
+GB-West-of-England-Main-Line v1.0.0
+GB-Westbury v1.0.0
+GB-Weymouth v1.0.0
+GB-Wherry-Lines v1.0.0
+GB-Wolverhampton v1.0.1
+GB-Worcester-Region v1.1.0
+GB-Wrexham_To_Bidston v1.0.0
+IE-Dublin-Area v1.0.0
+IR-Mashhad-Urban-Railway v1.0.0
+IT-MetropolitanaDiNapoli v1.0.0
+JP-Enoshima-Railway v1.0.0
+PR-Tren-Urbano-San-Juan v1.0.0
+PT-Linha-do-Algarve v1.0.0
+US-Chicago-L-Train v1.0.1
+US-MetraElectricDistrict 1.0.0
