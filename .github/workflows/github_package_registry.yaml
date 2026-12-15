@@ -46,9 +46,18 @@ jobs:
                     
                     page=$((page + 1))
                   done
-                    
+                  # Get Latest Tag
+                  for entry in $(cat temp.dat); do
+                      response=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+                      "https://api.github.com/repos/Railway-Op-Sim/${entry}/releases")
+                      if ! tag=$(printf '%s\n' "$response" | jq -er '.[0].tag_name'); then
+                        echo "Warning: failed to parse release tag for '$entry', skipping." >&2
+                        continue
+                      fi
+                      echo "$entry $tag" >> temp_2.dat
+                  done
                   # Save the complete list of candidates
-                  cat temp.dat | sort -n > /tmp/github_registry.dat
+                  cat temp_2.dat | sort -n > /tmp/github_registry.dat
 
             - name: Commit data to a separate branch
               run: |
