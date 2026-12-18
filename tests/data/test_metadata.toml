@@ -1,0 +1,12 @@
+name = "demo_route"
+ttb_files = ["demo_route.ttb"]
+rly_file = "demo_route.rly"
+ssn_files = ["demo_route.ssn", "alt_demo_route.ssn"]
+img_files = ["demo_route.bmp"]
+graphic_files = ["demo_route_icon.jpg"]
+doc_files = ["demo_route.pdf"]
+author = "jbloggs"
+country_code = "FN"
+factual = false
+version = "0.1.0"
+release_date = "2026-12-12"

@@ -1,3 +1,9 @@
+# Unreleased
+- Re-write of package manager using standard library.
+- Use Libzip over Quazip.
+- Allow editing of existing packaging.
+- Switch to multi-file selection in package creation.
+
 # 2025-03-17 [v2.0.0](https://github.com/Railway-Op-Sim/RailOSPkgManager/releases/tag/v2.0.0)
 - Switch from 11zip to Quazip for package creation backend.
 - Added launch RailOS and open RailOS directory buttons.

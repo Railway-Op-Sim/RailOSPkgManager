@@ -1,96 +1,111 @@
-cmake_minimum_required( VERSION 3.30 )
+cmake_minimum_required(VERSION 3.23)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project( RailOSPkgManager VERSION 2.1.0 LANGUAGES CXX )
-add_compile_definitions(QT_DISABLE_DEPRECATED_UP_TO=0x060900)
-set( CMAKE_CXX_STANDARD 23 )
-set( CMAKE_CXX_STANDARD_REQUIRED ON )
-set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
-set( RailOSPkgManager_LIBRARY railospkg )
-set( RAILOSTOOLS_STATIC_LIBRARY ON )
+option(RAILOS_PKG_BUILD_TESTS "Build Package Manager Tests" OFF)
+option(RAILOS_PKG_APPLICATION "Build Package Manager Application" ON)
 
-find_package( QT NAMES Qt6 )
-find_package( Qt${QT_VERSION_MAJOR} COMPONENTS Widgets LinguistTools Core Gui REQUIRED )
-get_filename_component( QtPath "${Qt6_DIR}" PATH )
-get_filename_component( QtBinPath "${QtPath}/../../bin" REALPATH )
+set(CURL_VERSION
+    "8.24.0"
+    CACHE STRING "Specify version of Curl to build with")
+set(LIBZIP_VERSION
+    "1.12.1"
+    CACHE STRING "Specify version of Libzip to build with")
+set(RAILOS_PKG_MANAGER_VERSION
+    "3.0.0"
+    CACHE STRING "Specify semantic version for this project")
+set(DIGESTPP_VERSION
+    "eb08f17c81dbe91cbdc22b48391f32cdf0704127"
+    CACHE STRING "Specify commit for digestpp")
+project(
+  RailOSPackageManager
+  VERSION ${RAILOS_PKG_MANAGER_VERSION}
+  LANGUAGES CXX)
+message(STATUS "[RailsOSPkgManager]")
+message(STATUS "\t- Build Application: ${RAILOS_PKG_APPLICATION}")
+message(STATUS "\t- Build Tests: ${RAILOS_PKG_BUILD_TESTS}")
+message(STATUS "\t- Curl Version: ${CURL_VERSION}")
+message(STATUS "\t- Libzip Version: ${LIBZIP_VERSION}")
+message(STATUS "\t- DigestPP Version: ${DIGESTPP_VERSION}")
 
-set( MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/application.cxx )
-set( EXTERNAL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/external )
-set( APP_ICON_RESOURCE_WINDOWS "${CMAKE_CURRENT_SOURCE_DIR}/img/appicon.rc" )
-
-option( BUILD_RailOSPkgManager_TESTS "Build the available RailOSPkgManager tests" OFF )
-
-include( ${CMAKE_CURRENT_SOURCE_DIR}/cmake/find_choco.cmake )
-
-file( GLOB SRC_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cxx )
-file( GLOB TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/lang/*.ts )
-
-# Important to add headers so MOC can process them for Q_OBJECT macro
-file( GLOB HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/include/*.hxx )
-
-set( DIGESTPP digestpp )
-set( RAILOSTOOLS railostools )
-set( QUAZIP QuaZip::QuaZip )
-option( CURL_USE_OPENSSL "Use OpenSSL Code" OFF )
-set( QUAZIP_BZIP2 OFF )
-
-set( CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -DRAILOSPKGMANAGER_VERSION=\\\"${CMAKE_PROJECT_VERSION}\\\" " )
-
-add_library( ${RailOSPkgManager_LIBRARY} STATIC ${SRC_FILES} ${HEADERS} )
-set_target_properties( ${RailOSPkgManager_LIBRARY} PROPERTIES AUTOMOC ON )
-
-if( CHOCO_FOUND )
-    ChocoFind_CURL()
+if(WIN32)
+  add_compile_definitions(NOMINMAX)
+  if(TARGET zip)
+    target_compile_definitions(zip PRIVATE DWORD_MAX=0xffffffffUL)
+  else()
+    string(APPEND CMAKE_C_FLAGS " -DDWORD_MAX=0xffffffffUL")
+  endif()
 endif()
 
-find_package( CURL REQUIRED )
-
-set( CMAKE_EXE_LINKER_FLAGS "-static -static-libgcc -static-libstdc++ -lwinpthread" )
-SET( CMAKE_FIND_LIBRARY_SUFFIXES ".a;.dll.a" )
-set( BUILD_SHARED_LIBS OFF )
-
-add_subdirectory( ${CMAKE_CURRENT_SOURCE_DIR}/external/rostools/cpp )
-add_subdirectory( ${CMAKE_CURRENT_SOURCE_DIR}/external/quazip )
+# Setup RailOSTools Library
+set(RAILOSTOOLS railostools)
+set(RAILOSTOOLS_STATIC_LIBRARY ON)
+set(RAILOSTOOLS_BUILD_TESTS OFF)
 
 include(FetchContent)
 FetchContent_Declare(
-    ${DIGESTPP}
-    GIT_REPOSITORY https://github.com/kerukuro/digestpp.git
-    GIT_TAG        "34ff2eeae397ed744d972d86b5a20f603b029fbd"
-)
-FetchContent_MakeAvailable( ${DIGESTPP} )
+  ${RAILOSTOOLS}
+  GIT_REPOSITORY https://github.com/Railway-Op-Sim/railostools.git
+  GIT_TAG "e75d4d49dd3daaf92afa5b91f12d8bb73425ddd2"
+  SOURCE_SUBDIR cpp)
+FetchContent_MakeAvailable(${RAILOSTOOLS})
 
-target_link_libraries( ${RailOSPkgManager_LIBRARY} PUBLIC ${CURL_LIBRARIES} )
-target_link_libraries( ${RailOSPkgManager_LIBRARY} PUBLIC -static )
-target_link_libraries( ${RailOSPkgManager_LIBRARY} PUBLIC Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui )
-target_link_libraries( ${RailOSPkgManager_LIBRARY} PUBLIC ${RAILOSTOOLS} )
-target_link_libraries( ${RailOSPkgManager_LIBRARY} PUBLIC ${QUAZIP} )
-target_include_directories( ${RailOSPkgManager_LIBRARY} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include )
-target_include_directories( ${RailOSPkgManager_LIBRARY} PUBLIC ${CURL_INCLUDE_DIR} )
-target_include_directories( ${RailOSPkgManager_LIBRARY} PUBLIC ${tomlplusplus_SOURCE_DIR} )
-target_include_directories( ${RailOSPkgManager_LIBRARY} PUBLIC ${digestpp_SOURCE_DIR} )
-target_include_directories( ${RailOSPkgManager_LIBRARY} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/external/quazip )
-
-add_executable( ${PROJECT_NAME} ${MAIN_SRC} ${APP_ICON_RESOURCE_WINDOWS} )
-set_target_properties( ${PROJECT_NAME} PROPERTIES AUTOMOC ON )
-target_link_libraries( ${PROJECT_NAME} PRIVATE ${RailOSPkgManager_LIBRARY} )
-target_include_directories( ${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include )
-
-if( BUILD_RailOSPkgManager_TESTS )
-    add_subdirectory( ${CMAKE_CURRENT_SOURCE_DIR}/tests )
-endif()
-
-set_target_properties( ${PROJECT_NAME} PROPERTIES
-    WIN32_EXECUTABLE TRUE
-    MACOSX_BUNDLE TRUE
- )
-
+# Setup Curl Library
+set(CURL curl)
+set(BUILD_SHARED_LIBS OFF)
+set(BUILD_CURL_EXE OFF)
+set(BUILD_TESTING
+    OFF
+    CACHE BOOL "
+  " FORCE)
+set(CURL_DISABLE_INSTALL OFF)
+set(CURL_USE_LIBPSL OFF)
+set(CURL_USE_LIBSSH2 OFF)
+set(CURL_ZLIB OFF)
+set(CURL_BROTLI OFF)
+set(CURL_ZSTD OFF)
+set(CURL_DISABLE_COOKIES ON)
+set(CURL_DISABLE_ALTSVC ON)
+set(CURL_DISABLE_HSTS ON)
+set(CURL_DISABLE_NETRC ON)
+set(CURL_DISABLE_DOH ON)
+set(CURL_DISABLE_AWS ON)
+set(CURL_DISABLE_HTTP_AUTH ON)
+set(CURL_DISABLE_PROXY ON)
+set(CURL_DISABLE_SHUFFLE_DNS ON)
 if(WIN32)
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${QtBinPath}/windeployqt.exe
-        --release
-        --no-compiler-runtime
-        $<TARGET_FILE:${PROJECT_NAME}>
-        COMMENT "Running windeployqt to deploy Qt libraries"
-    )
+  set(CURL_USE_OPENSSL OFF)
+  set(CURL_USE_SCHANNEL ON)
+else()
+  set(CURL_USE_OPENSSL ON)
+  set(CURL_USE_SCHANNEL OFF)
 endif()
- 
+
+# Setup Zip Library
+set(LIBZIP libzip)
+set(ENABLE_BZIP2 OFF)
+set(ENABLE_LZMA OFF)
+set(ENABLE_ZSTD OFF)
+set(BUILD_EXAMPLES OFF)
+set(BUILD_TOOLS OFF)
+set(BUILD_OSSFUZZ OFF)
+set(BUILD_DOC OFF)
+set(LIBZIP_DO_INSTALL OFF)
+set(ENABLE_WINDOWS_CRYPTO OFF)
+set(ENABLE_OPENSSL OFF)
+set(ENABLE_GNUTLS OFF)
+set(ENABLE_MBEDTLS OFF)
+set(ENABLE_COMMONCRYPTO OFF)
+set(BUILD_REGRESS OFF)
+
+# Setup digestpp Library
+set(DIGESTPP digestpp)
+
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/library)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/application)
+
+# Define test suite compilation
+if(RAILOS_PKG_BUILD_TESTS)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests)
+endif()
