@@ -34,8 +34,8 @@ jobs:
           CXX: g++-16
           CC: gcc-16
         run: |
-          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G Ninja
-          cmake --build build -j 8 --parallel -DRAILOS_PKG_BUILD_TESTS=ON
+          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G Ninja -DRAILOS_PKG_BUILD_TESTS=ON
+          cmake --build build -j 8 --parallel
 
       - name: Run Tests
         run: ./build/tests/railospkg_tests
@@ -49,7 +49,6 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.12.0"
-          setup-python: false
           arch: "win64_mingw"
 
       - name: Upgrade GCC
@@ -69,7 +68,7 @@ jobs:
           CXX: g++
           CC: gcc
         run: |
-          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G "MinGW Makefiles"
+          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G "MinGW Makefiles" -DRAILOS_PKG_BUILD_TESTS=ON
           cmake --build build -j 8 --parallel
         shell: bash
 
