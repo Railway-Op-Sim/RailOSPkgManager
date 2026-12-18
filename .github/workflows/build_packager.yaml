@@ -7,70 +7,52 @@ jobs:
   build-test-linux:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: recursive
+      - uses: actions/checkout@v7
 
-    - name: Setup cmake
-      uses: lukka/get-cmake@latest
+      - name: Build RailOSPackageManager
+        env:
+          CXX: g++-16
+          CC: gcc-16
+        run: |
+          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G Ninja
+          cmake --build build -j 8 --parallel -DRAILOS_PKG_BUILD_TESTS=ON
 
-    - name: Set up GCC
-      uses: egor-tensin/setup-gcc@v1
-      with:
-        version: 12
-        platform: x64
-
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4.1.1
-      with:
-        version: '6.9.0'
-        setup-python: false
-        modules: qt5compat
-
-    - name: Install Curl
-      run: sudo apt install -y sudo curl libssl-dev libcurl4-openssl-dev
-
-    - name: Build RailOSPackageManager
-      env:
-        CXX: g++-12
-        CC: gcc-12
-      run: |
-            cmake -Bbuild -DCURL_USE_OPENSSL=ON -G Ninja
-            cmake --build build -j 8
+      - name: Run Tests
+        run: ./build/tests/railospkg_tests
 
   build-test-windows:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: recursive
+      - uses: actions/checkout@v7
 
-    - name: Install Qt
-      uses: jurplel/install-qt-action@v4.1.1
-      with:
-        version: '6.9.0'
-        setup-python: false
-        modules: qt5compat
-        arch: 'win64_mingw'
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.12.0"
+          setup-python: false
+          arch: "win64_mingw"
 
-    - name: Upgrade GCC
-      run: choco upgrade mingw
+      - name: Upgrade GCC
+        run: choco upgrade mingw
 
-    - name: Setup cmake
-      uses: lukka/get-cmake@latest
+      - name: Setup cmake
+        uses: lukka/get-cmake@latest
 
-    - name: Install CURL
-      run: choco install curl
+      - name: Install CURL
+        run: choco install curl
 
-    - name: Install ZLIB
-      run: powershell -Command "(Invoke-WebRequest -Uri https://git.io/JnHTY -OutFile install_zlib.bat)"; ./install_zlib.bat; del install_zlib.bat
+      - name: Install ZLIB
+        run: powershell -Command "(Invoke-WebRequest -Uri https://git.io/JnHTY -OutFile install_zlib.bat)"; ./install_zlib.bat; del install_zlib.bat
 
-    - name: Build RailOSPackageManager
-      env:
-        CXX: g++
-        CC: gcc
-      run: |
-        cmake -Bbuild -DCURL_USE_OPENSSL=ON -G "MinGW Makefiles"
-        cmake --build build -j 8
-      shell: bash
+      - name: Build RailOSPackageManager
+        env:
+          CXX: g++
+          CC: gcc
+        run: |
+          cmake -Bbuild -DCURL_USE_OPENSSL=ON -G "MinGW Makefiles"
+          cmake --build build -j 8 --parallel
+        shell: bash
 
+      - name: Run Tests
+        run: ./build/tests/railospkg_tests.exe
+        shell: bash

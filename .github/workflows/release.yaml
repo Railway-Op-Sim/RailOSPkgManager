@@ -11,12 +11,12 @@ jobs:
     name: Create Release
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Get Previous tag
         id: previoustag
-        uses: "WyriHaximus/github-action-get-previous-tag@v1"
+        uses: "WyriHaximus/github-action-get-previous-tag@v2.1.0"
       - name: Set Output Directory
         uses: mathiasvr/command-output@v2.0.0
         id: outdir_name
@@ -30,10 +30,10 @@ jobs:
             VERSION="${{ steps.previoustag.outputs.tag }}"
             echo ${VERSION//./_} | xargs
       - name: Install Qt
-        uses: jurplel/install-qt-action@v4.1.1
+        uses: jurplel/install-qt-action@v4
         with:
-          version: '6.9.0'
-          arch: 'win64_mingw'
+          version: "6.12.0"
+          arch: "win64_mingw"
 
       - name: Upgrade GCC
         run: choco upgrade mingw
@@ -49,20 +49,20 @@ jobs:
 
       - name: Build RailOSPackageManager
         run: |
-              DIR_NAME=$(echo "${{ steps.outdir_name.outputs.stdout }}" | xargs)_$(echo "${{ steps.outver.outputs.stdout }}" | xargs)
-              DIR_NAME=$(echo $DIR_NAME | xargs)
-              cmake -Bbuild -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
-              cmake --build build
-              mkdir release
-              mv build/RailOSPkgManager.exe release/RailOSPackageManager-${{ steps.previoustag.outputs.tag }}.exe
+          DIR_NAME=$(echo "${{ steps.outdir_name.outputs.stdout }}" | xargs)_$(echo "${{ steps.outver.outputs.stdout }}" | xargs)
+          DIR_NAME=$(echo $DIR_NAME | xargs)
+          cmake -Bbuild -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --build build
+          mkdir release
+          mv build/RailOSPkgManager.exe release/RailOSPackageManager-${{ steps.previoustag.outputs.tag }}.exe
         shell: bash
 
       - name: Archive Release
         uses: thedoctor0/zip-release@0.7.6
         with:
-          type: 'zip'
-          filename: 'release.zip'
-          path: 'release'
+          type: "zip"
+          filename: "release.zip"
+          path: "release"
 
       - name: Rename Release
         run: |
@@ -72,7 +72,7 @@ jobs:
         shell: bash
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           token: "${{ secrets.GITHUB_TOKEN }}"
           prerelease: false
