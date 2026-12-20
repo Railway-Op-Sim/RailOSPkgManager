@@ -3,3 +3,6 @@ build/
 .scannerwork/
 bw-output/
 *.zip
+*Debug/
+*Release/
+.envrc

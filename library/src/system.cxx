@@ -430,16 +430,16 @@ unzip_package_(const std::filesystem::path &zip_file,
 std::expected<std::filesystem::path, std::string>
 install_project_files_(const std::filesystem::path &unzip_directory,
                        const std::filesystem::path &railos_loc) {
-  const std::filesystem::path ttb_dir_{unzip_directory / "Program_Timetables"};
-  const std::filesystem::path rly_dir_{unzip_directory / "Railway"};
-  const std::filesystem::path ssn_dir_{unzip_directory / "Sessions"};
-  const std::filesystem::path docs_dir_{unzip_directory / "Documentation"};
-  const std::filesystem::path img_dir_{unzip_directory / "Images"};
-  const std::filesystem::path graphic_dir_{unzip_directory / "Graphics"};
-  const std::filesystem::path metadata_dir_{unzip_directory / "Metadata"};
+  const std::filesystem::path ttb_src_dir_{unzip_directory /
+                                           "Program_Timetables"};
+  const std::filesystem::path rly_src_dir_{unzip_directory / "Railway"};
+  const std::filesystem::path ssn_src_dir_{unzip_directory / "Sessions"};
+  const std::filesystem::path docs_src_dir_{unzip_directory / "Documentation"};
+  const std::filesystem::path img_src_dir_{unzip_directory / "Images"};
+  const std::filesystem::path graphic_src_dir_{unzip_directory / "Graphics"};
+  const std::filesystem::path metadata_src_dir_{unzip_directory / "Metadata"};
 
   const auto metadata_find_{find_metadata_(unzip_directory)};
-
   if (!metadata_find_.has_value()) {
     return std::unexpected<std::string>("Failed to find metadata file: " +
                                         metadata_find_.error());
@@ -447,12 +447,27 @@ install_project_files_(const std::filesystem::path &unzip_directory,
 
   const auto metadata_file_{metadata_find_.value()};
 
+  const std::filesystem::path ttb_dest_dir_{railos_loc / "Program timetables"};
+  const std::filesystem::path rly_dest_dir_{railos_loc / "Railways"};
+  const std::filesystem::path ssn_dest_dir_{railos_loc / "Sessions"};
+  const std::filesystem::path docs_dest_dir_{railos_loc / "Documentation" /
+                                             metadata_file_.value().stem()};
+  const std::filesystem::path img_dest_dir_{railos_loc / "Images"};
+  const std::filesystem::path graphic_dest_dir_{railos_loc / "Graphics"};
+  const std::filesystem::path metadata_dest_dir_{railos_loc / "Metadata"};
+
   if (!metadata_file_.has_value()) {
     return std::unexpected<std::string>(
         "Failed to install project, no metadata file found.");
   }
+  RailOSTools::Metadata metadata_;
 
-  const RailOSTools::Metadata metadata_{metadata_file_.value()};
+  try {
+    metadata_ = RailOSTools::Metadata(metadata_file_.value());
+  } catch (std::exception &e) {
+    return std::unexpected<std::string>(
+        std::string("Metadata parsing error. ") + e.what());
+  }
 
   const auto ttb_files_{metadata_.ttb_files()};
   const auto ssn_files_{metadata_.ssn_files()};
@@ -460,71 +475,73 @@ install_project_files_(const std::filesystem::path &unzip_directory,
   const auto doc_files_{metadata_.doc_files()};
   const auto graphic_files_{metadata_.graphic_files()};
   const auto rly_file_{metadata_.rly_file()};
-  const std::filesystem::path rly_src_{rly_dir_ / rly_file_},
-      rly_dest_{railos_loc / "Railways" / rly_file_};
+  const std::filesystem::path rly_src_{rly_src_dir_ / rly_file_},
+      rly_dest_{rly_dest_dir_ / rly_file_};
+
+  std::error_code file_error_;
+  const std::filesystem::path meta_dest_{railos_loc / "Metadata" /
+                                         metadata_file_.value().filename()};
+
+  // If RailOS directories do not exist create
+
+  const std::array<std::filesystem::path, 6> dest_dirs_{
+      rly_dest_dir_,  ttb_dest_dir_,     ssn_dest_dir_,
+      docs_dest_dir_, graphic_dest_dir_, metadata_dest_dir_};
+
+  for (const auto &dir_ : dest_dirs_) {
+    if (!std::filesystem::exists(dir_)) {
+      std::filesystem::create_directories(
+          dir_.lexically_normal().make_preferred());
+    }
+  }
+
+  // Remove old files
+  if (std::filesystem::exists(meta_dest_)) {
+    std::filesystem::remove(meta_dest_);
+  }
+
+  if (std::filesystem::exists(rly_dest_)) {
+    std::filesystem::remove(rly_dest_);
+  }
 
   {
     std::error_code file_error_;
     if (!std::filesystem::exists(rly_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + rly_file_.string() +
           "' defined in metadata not found in archive.");
     }
-    if (!std::filesystem::exists(rly_dest_.parent_path())) {
-      std::filesystem::create_directories(rly_dest_.parent_path());
-    }
-
     if (std::filesystem::exists(rly_dest_)) {
       std::filesystem::remove(rly_dest_);
-    }
-
-    std::filesystem::copy_file(rly_src_.lexically_normal().make_preferred(),
-                               rly_dest_.lexically_normal().make_preferred(),
-                               file_error_);
-    if (file_error_) {
-      return std::unexpected<std::string>(
-          "Failed to copy railway file '" + rly_src_.string() + "' -> '" +
-          rly_dest_.lexically_normal().make_preferred().string() +
-          "': " + file_error_.message());
     }
   }
 
   for (const auto &ttb_file : ttb_files_) {
     std::error_code file_error_;
-    const std::filesystem::path ttb_src_{ttb_dir_ / ttb_file},
-        ttb_dest_{railos_loc / "Program timetables" / ttb_file};
+    const std::filesystem::path ttb_src_{ttb_src_dir_ / ttb_file},
+        ttb_dest_{ttb_dest_dir_ / ttb_file};
     if (!std::filesystem::exists(ttb_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + ttb_file.string() +
           "' defined in metadata not found in archive.");
     }
-    if (!std::filesystem::exists(ttb_dest_.parent_path())) {
-      std::filesystem::create_directories(
-          ttb_dest_.parent_path().lexically_normal().make_preferred());
-    }
     if (std::filesystem::exists(ttb_dest_)) {
       std::filesystem::remove(ttb_dest_);
-    }
-    std::filesystem::copy_file(
-        ttb_src_, ttb_dest_, std::filesystem::copy_options::overwrite_existing,
-        file_error_);
-    if (file_error_) {
-      return std::unexpected<std::string>(
-          "Failed to copy timetable file '" + ttb_src_.string() + "' -> '" +
-          ttb_dest_.lexically_normal().make_preferred().string() + ": " +
-          file_error_.message());
     }
   }
 
   for (const auto &ssn_file : ssn_files_) {
     std::error_code file_error_;
-    const std::filesystem::path ssn_src_{ssn_dir_ / ssn_file},
-        ssn_dest_{railos_loc / "Sessions" / ssn_file};
+    const std::filesystem::path ssn_src_{ssn_src_dir_ / ssn_file},
+        ssn_dest_{ssn_dest_dir_ / ssn_file};
     if (!std::filesystem::exists(ssn_dest_.parent_path())) {
       std::filesystem::create_directories(
           ssn_dest_.parent_path().lexically_normal().make_preferred());
     }
     if (!std::filesystem::exists(ssn_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + ssn_file.string() +
           "' defined in metadata not found in archive.");
@@ -532,23 +549,14 @@ install_project_files_(const std::filesystem::path &unzip_directory,
     if (std::filesystem::exists(ssn_dest_)) {
       std::filesystem::remove(ssn_dest_);
     }
-    std::filesystem::copy_file(
-        ssn_src_.lexically_normal().make_preferred(),
-        ssn_dest_.lexically_normal().make_preferred(),
-        std::filesystem::copy_options::overwrite_existing, file_error_);
-    if (file_error_) {
-      return std::unexpected<std::string>(
-          "Failed to copy session file '" + ssn_src_.string() + "' -> '" +
-          ssn_dest_.lexically_normal().make_preferred().string() + ": " +
-          file_error_.message());
-    }
   }
 
   for (const auto &img_file : img_files_) {
     std::error_code file_error_;
-    const std::filesystem::path img_src_{img_dir_ / img_file},
-        img_dest_{railos_loc / "Images" / img_file};
+    const std::filesystem::path img_src_{img_src_dir_ / img_file},
+        img_dest_{img_dest_dir_ / img_file};
     if (!std::filesystem::exists(img_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + img_file.string() +
           "' defined in metadata not found in archive.");
@@ -560,23 +568,14 @@ install_project_files_(const std::filesystem::path &unzip_directory,
     if (std::filesystem::exists(img_dest_)) {
       std::filesystem::remove(img_dest_);
     }
-    std::filesystem::copy_file(
-        img_src_.lexically_normal().make_preferred(),
-        img_dest_.lexically_normal().make_preferred(),
-        std::filesystem::copy_options::overwrite_existing, file_error_);
-    if (file_error_) {
-      return std::unexpected<std::string>(
-          "Failed to copy image file '" + img_src_.string() + "' -> '" +
-          img_dest_.lexically_normal().make_preferred().string() + ": " +
-          file_error_.message());
-    }
   }
 
   for (const auto &graphic_file : graphic_files_) {
     std::error_code file_error_;
-    const std::filesystem::path graphic_src_{graphic_dir_ / graphic_file},
-        graphic_dest_{railos_loc / "Graphics" / graphic_file};
+    const std::filesystem::path graphic_src_{graphic_src_dir_ / graphic_file},
+        graphic_dest_{graphic_dest_dir_ / graphic_file};
     if (!std::filesystem::exists(graphic_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + graphic_file.string() +
           "' defined in metadata not found in archive.");
@@ -584,28 +583,14 @@ install_project_files_(const std::filesystem::path &unzip_directory,
     if (std::filesystem::exists(graphic_dest_)) {
       std::filesystem::remove(graphic_dest_);
     }
-    if (!std::filesystem::exists(graphic_dest_.parent_path())) {
-      std::filesystem::create_directories(
-          graphic_dest_.parent_path().lexically_normal().make_preferred());
-    }
-    std::filesystem::copy_file(
-        graphic_src_.lexically_normal().make_preferred(),
-        graphic_dest_.lexically_normal().make_preferred(),
-        std::filesystem::copy_options::overwrite_existing, file_error_);
-    if (file_error_) {
-      return std::unexpected<std::string>(
-          "Failed to copy graphic file '" + graphic_src_.string() + "' -> '" +
-          graphic_dest_.lexically_normal().make_preferred().string() + ": " +
-          file_error_.message());
-    }
   }
 
   for (const auto &doc_file : doc_files_) {
     std::error_code file_error_;
-    const std::filesystem::path doc_src_{docs_dir_ / doc_file},
-        doc_dest_{railos_loc / "Documentation" / metadata_file_.value().stem() /
-                  doc_file};
+    const std::filesystem::path doc_src_{docs_src_dir_ / doc_file},
+        doc_dest_{docs_dest_dir_ / metadata_file_.value().stem() / doc_file};
     if (!std::filesystem::exists(doc_src_)) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + doc_file.string() +
           "' defined in metadata not found in archive.");
@@ -616,11 +601,112 @@ install_project_files_(const std::filesystem::path &unzip_directory,
     if (std::filesystem::exists(doc_dest_)) {
       std::filesystem::remove(doc_dest_);
     }
+  }
+
+  // Copy files AFTER checking they exist
+  std::filesystem::copy_file(
+      metadata_file_.value().lexically_normal().make_preferred(),
+      meta_dest_.lexically_normal().make_preferred(),
+      std::filesystem::copy_options::overwrite_existing, file_error_);
+  if (file_error_) {
+    std::filesystem::remove_all(unzip_directory);
+    return std::unexpected<std::string>(
+        "Failed to copy metadata file '" + metadata_file_.value().string() +
+        "' -> '" + meta_dest_.lexically_normal().make_preferred().string() +
+        "': " + file_error_.message());
+  }
+
+  {
+    std::filesystem::copy_file(rly_src_.lexically_normal().make_preferred(),
+                               rly_dest_.lexically_normal().make_preferred(),
+                               file_error_);
+    if (file_error_) {
+
+      std::filesystem::remove_all(unzip_directory);
+      return std::unexpected<std::string>(
+          "Failed to copy railway file '" + rly_src_.string() + "' -> '" +
+          rly_dest_.lexically_normal().make_preferred().string() +
+          "': " + file_error_.message());
+    }
+  }
+
+  for (const auto &ttb_file : ttb_files_) {
+    std::error_code file_error_;
+    const std::filesystem::path ttb_src_{ttb_src_dir_ / ttb_file},
+        ttb_dest_{ttb_dest_dir_ / ttb_file};
+    std::filesystem::copy_file(
+        ttb_src_, ttb_dest_, std::filesystem::copy_options::overwrite_existing,
+        file_error_);
+    if (file_error_) {
+      std::filesystem::remove_all(unzip_directory);
+      return std::unexpected<std::string>(
+          "Failed to copy timetable file '" + ttb_src_.string() + "' -> '" +
+          ttb_dest_.lexically_normal().make_preferred().string() + ": " +
+          file_error_.message());
+    }
+  }
+
+  for (const auto &ssn_file : ssn_files_) {
+    std::error_code file_error_;
+    const std::filesystem::path ssn_src_{ssn_src_dir_ / ssn_file},
+        ssn_dest_{ssn_dest_dir_ / ssn_file};
+    std::filesystem::copy_file(
+        ssn_src_.lexically_normal().make_preferred(),
+        ssn_dest_.lexically_normal().make_preferred(),
+        std::filesystem::copy_options::overwrite_existing, file_error_);
+    if (file_error_) {
+      std::filesystem::remove_all(unzip_directory);
+      return std::unexpected<std::string>(
+          "Failed to copy session file '" + ssn_src_.string() + "' -> '" +
+          ssn_dest_.lexically_normal().make_preferred().string() + ": " +
+          file_error_.message());
+    }
+  }
+
+  for (const auto &img_file : img_files_) {
+    std::error_code file_error_;
+    const std::filesystem::path img_src_{img_src_dir_ / img_file},
+        img_dest_{img_dest_dir_ / img_file};
+    std::filesystem::copy_file(
+        img_src_.lexically_normal().make_preferred(),
+        img_dest_.lexically_normal().make_preferred(),
+        std::filesystem::copy_options::overwrite_existing, file_error_);
+    if (file_error_) {
+      std::filesystem::remove_all(unzip_directory);
+      return std::unexpected<std::string>(
+          "Failed to copy image file '" + img_src_.string() + "' -> '" +
+          img_dest_.lexically_normal().make_preferred().string() + ": " +
+          file_error_.message());
+    }
+  }
+
+  for (const auto &graphic_file : graphic_files_) {
+    std::error_code file_error_;
+    const std::filesystem::path graphic_src_{graphic_src_dir_ / graphic_file},
+        graphic_dest_{graphic_dest_dir_ / graphic_file};
+    std::filesystem::copy_file(
+        graphic_src_.lexically_normal().make_preferred(),
+        graphic_dest_.lexically_normal().make_preferred(),
+        std::filesystem::copy_options::overwrite_existing, file_error_);
+    if (file_error_) {
+      std::filesystem::remove_all(unzip_directory);
+      return std::unexpected<std::string>(
+          "Failed to copy graphic file '" + graphic_src_.string() + "' -> '" +
+          graphic_dest_.lexically_normal().make_preferred().string() + ": " +
+          file_error_.message());
+    }
+  }
+
+  for (const auto &doc_file : doc_files_) {
+    std::error_code file_error_;
+    const std::filesystem::path doc_src_{docs_src_dir_ / doc_file},
+        doc_dest_{docs_dest_dir_ / metadata_file_.value().stem() / doc_file};
     std::filesystem::copy_file(
         doc_src_.lexically_normal().make_preferred(),
         doc_dest_.lexically_normal().make_preferred(),
         std::filesystem::copy_options::overwrite_existing, file_error_);
     if (file_error_) {
+      std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "Failed to copy doc file '" + doc_src_.string() + "' -> '" +
           doc_dest_.lexically_normal().make_preferred().string() + ": " +
@@ -628,29 +714,7 @@ install_project_files_(const std::filesystem::path &unzip_directory,
     }
   }
 
-  std::error_code file_error_;
-  const std::filesystem::path meta_dest_{railos_loc / "Metadata" /
-                                         metadata_file_.value().filename()};
-  if (!std::filesystem::exists(meta_dest_.parent_path())) {
-    std::filesystem::create_directories(
-        meta_dest_.parent_path().lexically_normal().make_preferred());
-  }
-  if (std::filesystem::exists(meta_dest_)) {
-    std::filesystem::remove(meta_dest_);
-  }
-  std::filesystem::copy_file(
-      metadata_file_.value().lexically_normal().make_preferred(),
-      meta_dest_.lexically_normal().make_preferred(),
-      std::filesystem::copy_options::overwrite_existing, file_error_);
-  if (file_error_) {
-    return std::unexpected<std::string>(
-        "Failed to copy metadata file '" + metadata_file_.value().string() +
-        "' -> '" + meta_dest_.lexically_normal().make_preferred().string() +
-        "': " + file_error_.message());
-  }
-
   std::filesystem::remove_all(unzip_directory);
-
   return meta_dest_;
 }
 

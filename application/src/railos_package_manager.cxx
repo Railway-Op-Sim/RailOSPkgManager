@@ -315,12 +315,11 @@ void RailOSPkgManager::PkgManager::on_GitHubOkClicked() {
       config_.railos_location.value(), is_branch)};
   if (!fetch_gh_.has_value()) {
     const QString error_msg_{"Failed to download '" + path_ + "' with " +
-                             type_ + "' " + branch_ +
-                             "':" + QString::fromStdString(fetch_gh_.error())};
-    QMessageBox::critical(this,
-                          QMessageBox::tr("Failed to Retrieve GitHub Project"),
-                          QMessageBox::tr(error_msg_.toStdString().c_str()));
-    return;
+                             type_ + " '" + branch_ +
+                             "': " + QString::fromStdString(fetch_gh_.error())};
+    QMessageBox::warning(this,
+                         QMessageBox::tr("Failed to Retrieve GitHub Project"),
+                         QMessageBox::tr(error_msg_.toStdString().c_str()));
   }
   populateTable_();
 }
@@ -580,8 +579,8 @@ void PkgManager::on_UninstallButtonClicked() {
     default:
       break;
     };
-    QMessageBox::critical(this, QMessageBox::tr("Failed to Uninstall Package"),
-                          QMessageBox::tr(error_msg_.c_str()));
+    QMessageBox::warning(this, QMessageBox::tr("Failed to Uninstall Package"),
+                         QMessageBox::tr(error_msg_.c_str()));
     return;
   }
 
@@ -608,8 +607,8 @@ void PkgManager::on_InstallButtonClicked() {
 
   if (!install_.has_value()) {
 
-    QMessageBox::critical(this, QMessageBox::tr("Failed to Install Package"),
-                          QMessageBox::tr(install_.error().c_str()));
+    QMessageBox::warning(this, QMessageBox::tr("Failed to Install Package"),
+                         QMessageBox::tr(install_.error().c_str()));
     return;
   }
 
@@ -884,7 +883,7 @@ void PkgManager::on_EditProjectClicked() {
       false);
 
   if (!project_.has_value()) {
-    QMessageBox::critical(
+    QMessageBox::warning(
         this, QMessageBox::tr("Failed to Load Project"),
         QMessageBox::tr(("Could not load project from '" + metadata_file_ +
                          "': " + QString::fromStdString(project_.error()) + ".")

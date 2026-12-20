@@ -205,12 +205,11 @@ Project::create_package(const std::filesystem::path &out_zip) {
 
   const auto zip_file_{create_zip_(temp_archive_, out_zip)};
 
-  // std::filesystem::remove_all(temp_archive_, file_error_);
+  std::filesystem::remove_all(temp_archive_, file_error_);
 
-  // if (file_error_) {
-  //   return std::unexpected<std::string>("Failed to clear temporary
-  //   directory.");
-  // }
+  if (file_error_) {
+    return std::unexpected<std::string>("Failed to clear temporary directory.");
+  }
 
   if (!zip_file_.has_value()) {
     return std::unexpected<std::string>("Failed to create zip file: " +
