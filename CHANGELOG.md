@@ -1,4 +1,4 @@
-# Unreleased
+# 2026-12-21 [v3.0.0](https://github.com/Railway-Op-Sim/RailOSPkgManager/releases/tag/v3.0.0)
 - Re-write of package manager using standard library.
 - Use Libzip over Quazip.
 - Allow editing of existing packaging.
