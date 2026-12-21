@@ -95,7 +95,8 @@ uninstall(const std::filesystem::path &railos_location,
       ssn_dir_{railos_location / "Railway/Sessions"};
   const std::filesystem::path toml_file_loc_{railos_location /
                                              "Railway/Metadata" / toml_file_},
-      doc_dir_loc_{railos_location / "Railway/Documentation" / metadata.name()},
+      doc_dir_loc_{railos_location / "Railway/Documentation" /
+                   metadata.toml_file().stem()},
       rly_file_loc_{railos_location / "Railway/Railways" / rly_file_};
   std::error_code err_code;
   const bool removed_rly_{std::filesystem::remove(rly_file_loc_, err_code)};
@@ -430,9 +431,11 @@ unzip_package_(const std::filesystem::path &zip_file,
 std::expected<std::filesystem::path, std::string>
 install_project_files_(const std::filesystem::path &unzip_directory,
                        const std::filesystem::path &railos_loc) {
-  const std::filesystem::path ttb_src_dir_{unzip_directory /
-                                           "Program_Timetables"};
-  const std::filesystem::path rly_src_dir_{unzip_directory / "Railway"};
+  const std::array<std::filesystem::path, 2> ttb_src_dirs_{
+      unzip_directory / "Program_Timetables",
+      unzip_directory / "Program timetables"};
+  const std::array<std::filesystem::path, 2> rly_src_dirs_{
+      unzip_directory / "Railway", unzip_directory / "Railways"};
   const std::filesystem::path ssn_src_dir_{unzip_directory / "Sessions"};
   const std::filesystem::path docs_src_dir_{unzip_directory / "Documentation"};
   const std::filesystem::path img_src_dir_{unzip_directory / "Images"};
@@ -475,8 +478,7 @@ install_project_files_(const std::filesystem::path &unzip_directory,
   const auto doc_files_{metadata_.doc_files()};
   const auto graphic_files_{metadata_.graphic_files()};
   const auto rly_file_{metadata_.rly_file()};
-  const std::filesystem::path rly_src_{rly_src_dir_ / rly_file_},
-      rly_dest_{rly_dest_dir_ / rly_file_};
+  const auto rly_dest_{railos_loc / "Railways" / rly_file_};
 
   std::error_code file_error_;
   const std::filesystem::path meta_dest_{railos_loc / "Metadata" /
@@ -503,10 +505,10 @@ install_project_files_(const std::filesystem::path &unzip_directory,
   if (std::filesystem::exists(rly_dest_)) {
     std::filesystem::remove(rly_dest_);
   }
-
   {
     std::error_code file_error_;
-    if (!std::filesystem::exists(rly_src_)) {
+    if (!std::filesystem::exists(rly_src_dirs_[0]) &&
+        !std::filesystem::exists(rly_src_dirs_[1])) {
       std::filesystem::remove_all(unzip_directory);
       return std::unexpected<std::string>(
           "File '" + rly_file_.string() +
@@ -516,6 +518,14 @@ install_project_files_(const std::filesystem::path &unzip_directory,
       std::filesystem::remove(rly_dest_);
     }
   }
+  const std::filesystem::path rly_src_dir_ =
+      (std::filesystem::exists(rly_src_dirs_[0])) ? rly_src_dirs_[0]
+                                                  : rly_src_dirs_[1];
+  const std::filesystem::path rly_src_{rly_src_dir_ / rly_file_};
+
+  const std::filesystem::path ttb_src_dir_ =
+      (std::filesystem::exists(ttb_src_dirs_[0])) ? ttb_src_dirs_[0]
+                                                  : ttb_src_dirs_[1];
 
   for (const auto &ttb_file : ttb_files_) {
     std::error_code file_error_;

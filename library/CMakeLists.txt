@@ -1,7 +1,19 @@
 set(RAILOS_PKG_LIBRARY railospkg)
 set(RAILOS_PKG_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 file(GLOB RAILOS_PKG_MANAGER_SRC_FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cxx)
-add_library(${RAILOS_PKG_LIBRARY} ${RAILOS_PKG_MANAGER_SRC_FILES})
+add_library(${RAILOS_PKG_LIBRARY} STATIC ${RAILOS_PKG_MANAGER_SRC_FILES})
+if(MSVC)
+  target_compile_options(${RAILOS_PKG_LIBRARY} INTERFACE
+    $<$<CONFIG:Release>:/O2 /Oi /Gy /arch:AVX2>
+  )
+  target_link_options(${RAILOS_PKG_LIBRARY} INTERFACE
+    $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>
+  )
+else()
+  target_compile_options(${RAILOS_PKG_LIBRARY} INTERFACE
+    $<$<CONFIG:Release>:-O3 -DNDEBUG>
+  )
+endif()
 target_include_directories(${RAILOS_PKG_LIBRARY}
                            PUBLIC ${RAILOS_PKG_INCLUDE_DIR})
 string(REPLACE "." "_" CURL_TAG "curl-${CURL_VERSION}")
